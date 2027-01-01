@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   ArrowLeft,
@@ -57,10 +57,9 @@ import {
   signOutCloud,
   type CloudUpiConfig,
 } from './services/cloudSync';
-import { AdminConsoleModal, type AdminVisualState } from './components/AdminConsoleModal';
+import type { AdminVisualState } from './components/AdminConsoleModal';
 import { AmbientEdgeGlow } from './components/AmbientEdgeGlow';
 import { ClothSwapStudio } from './components/ClothSwapStudio';
-import { DressShowcaseModal } from './components/DressShowcaseModal';
 import { FireworksCanvas, type FireworksCanvasHandle } from './components/FireworksCanvas';
 import { GiftIntroOverlay } from './components/GiftIntroOverlay';
 import { HologramStage } from './components/HologramStage';
@@ -75,8 +74,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { QrScannerModal } from './components/QrScannerModal';
 import { VoiceGreetingControl } from './components/VoiceGreetingControl';
-import { VRStudioImmersionModal, type VRStudioLaunchOptions } from './components/VRStudioImmersionModal';
-import { WebXRVRModal } from './components/WebXRVRModal';
+import type { VRStudioLaunchOptions } from './components/VRStudioImmersionModal';
 import { WelcomeGirlsStudio } from './components/WelcomeGirlsStudio';
 import { WishCardCreator } from './components/WishCardCreator';
 import { WebCamGestureControl } from './components/WebCamGestureControl';
@@ -134,6 +132,21 @@ import {
   processCustomPhotoFile,
   saveCustomPhoto,
 } from './utils/customPhoto';
+
+// Opened only by a user action, and three of them pull in three.js, so they are
+// kept out of the initial bundle.
+const WebXRVRModal = lazy(() =>
+  import('./components/WebXRVRModal').then((m) => ({ default: m.WebXRVRModal })),
+);
+const VRStudioImmersionModal = lazy(() =>
+  import('./components/VRStudioImmersionModal').then((m) => ({ default: m.VRStudioImmersionModal })),
+);
+const DressShowcaseModal = lazy(() =>
+  import('./components/DressShowcaseModal').then((m) => ({ default: m.DressShowcaseModal })),
+);
+const AdminConsoleModal = lazy(() =>
+  import('./components/AdminConsoleModal').then((m) => ({ default: m.AdminConsoleModal })),
+);
 
 function computeTargetYear(): number {
   const now = new Date();
@@ -2059,24 +2072,26 @@ export default function App() {
       )}
 
       {showVRMode && (
-        <WebXRVRModal
-          theme={theme}
-          lang={card.lang}
-          year={targetYear}
-          recipient={card.recipient}
-          dressId={card.dress ?? 'sapphire'}
-          overrideImagePath={vrOverrideImage ?? customPhotoUrl}
-          onClearOverride={() => setVrOverrideImage(null)}
-          onDressChange={dressLocked ? undefined : handleSelectDress}
-          studioLight={studioLight}
-          onStudioLightChange={handleLightChange}
-          isPlaying={isPlaying}
-          onTogglePlay={handleTogglePlay}
-          onClose={() => {
-            setShowVRMode(false);
-            setVrOverrideImage(null);
-          }}
-        />
+        <Suspense fallback={null}>
+          <WebXRVRModal
+            theme={theme}
+            lang={card.lang}
+            year={targetYear}
+            recipient={card.recipient}
+            dressId={card.dress ?? 'sapphire'}
+            overrideImagePath={vrOverrideImage ?? customPhotoUrl}
+            onClearOverride={() => setVrOverrideImage(null)}
+            onDressChange={dressLocked ? undefined : handleSelectDress}
+            studioLight={studioLight}
+            onStudioLightChange={handleLightChange}
+            isPlaying={isPlaying}
+            onTogglePlay={handleTogglePlay}
+            onClose={() => {
+              setShowVRMode(false);
+              setVrOverrideImage(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {showLaserStudio && (
@@ -2109,53 +2124,57 @@ export default function App() {
       )}
 
       {showVRStudio && (
-        <VRStudioImmersionModal
-          theme={theme}
-          lang={card.lang}
-          year={targetYear}
-          recipient={card.recipient}
-          dressId={card.dress ?? 'sapphire'}
-          activeTrack={trackId}
-          isPlaying={isPlaying}
-          initialOptions={
-            vrStudioOptions ?? {
-              imagePath: customPhotoUrl ?? undefined,
-              label: customPhotoUrl
-                ? card.lang === 'hi'
-                  ? 'मेरी फ़ोटो'
-                  : 'My Photo'
-                : undefined,
-              lightAzimuth: studioLight.azimuth,
-              lightElevation: studioLight.elevation,
-              lightIntensity: studioLight.intensity,
-              lightHex: studioLight.keyHex,
-              rimHex: studioLight.rimHex,
-              autoSweep: studioLight.autoSweep,
+        <Suspense fallback={null}>
+          <VRStudioImmersionModal
+            theme={theme}
+            lang={card.lang}
+            year={targetYear}
+            recipient={card.recipient}
+            dressId={card.dress ?? 'sapphire'}
+            activeTrack={trackId}
+            isPlaying={isPlaying}
+            initialOptions={
+              vrStudioOptions ?? {
+                imagePath: customPhotoUrl ?? undefined,
+                label: customPhotoUrl
+                  ? card.lang === 'hi'
+                    ? 'मेरी फ़ोटो'
+                    : 'My Photo'
+                  : undefined,
+                lightAzimuth: studioLight.azimuth,
+                lightElevation: studioLight.elevation,
+                lightIntensity: studioLight.intensity,
+                lightHex: studioLight.keyHex,
+                rimHex: studioLight.rimHex,
+                autoSweep: studioLight.autoSweep,
+              }
             }
-          }
-          onSelectTrack={handleSelectTrack}
-          onTogglePlay={handleTogglePlay}
-          onDressChange={handleSelectDress}
-          onLightSync={handleLightChange}
-          onClose={() => {
-            setShowVRStudio(false);
-            setVrStudioOptions(null);
-          }}
-        />
+            onSelectTrack={handleSelectTrack}
+            onTogglePlay={handleTogglePlay}
+            onDressChange={handleSelectDress}
+            onLightSync={handleLightChange}
+            onClose={() => {
+              setShowVRStudio(false);
+              setVrStudioOptions(null);
+            }}
+          />
+        </Suspense>
       )}
 
       {showDressGallery && (
-        <DressShowcaseModal
-          currentDressId={card.dress ?? 'sapphire'}
-          currentDressShade={card.dressShade}
-          customDresses={customDresses}
-          theme={theme}
-          lang={card.lang}
-          dressLocked={dressLocked}
-          onApplyDress={handleApplyDressFromGallery}
-          onApplyCustomDress={(item, shade) => handleApplyCustomDress(item, shade)}
-          onClose={() => setShowDressGallery(false)}
-        />
+        <Suspense fallback={null}>
+          <DressShowcaseModal
+            currentDressId={card.dress ?? 'sapphire'}
+            currentDressShade={card.dressShade}
+            customDresses={customDresses}
+            theme={theme}
+            lang={card.lang}
+            dressLocked={dressLocked}
+            onApplyDress={handleApplyDressFromGallery}
+            onApplyCustomDress={(item, shade) => handleApplyCustomDress(item, shade)}
+            onClose={() => setShowDressGallery(false)}
+          />
+        </Suspense>
       )}
 
       {showQrScanner && (
@@ -2170,98 +2189,100 @@ export default function App() {
       )}
 
       {showAdmin && (
-        <AdminConsoleModal
-          theme={theme}
-          card={card}
-          year={targetYear}
-          isPlaying={isPlaying}
-          trackId={trackId}
-          volume={volume}
-          visualState={adminVisualState}
-          studioLight={studioLight}
-          savedLooks={savedLooks}
-          savedCards={savedCards}
-          customPhotoUrl={customPhotoUrl}
-          onClose={() => setShowAdmin(false)}
-          onUpdateCard={setCard}
-          onUpdateVisual={handleUpdateVisual}
-          onUpdateLight={handleLightChange}
-          onTogglePlay={handleTogglePlay}
-          onSelectTrack={handleSelectTrack}
-          onVolumeChange={handleVolumeChange}
-          onUploadCustomPhoto={handleUploadCustomPhoto}
-          onClearCustomPhoto={handleClearCustomPhoto}
-          onSaveLook={(name) => handleSaveLook(name)}
-          onApplyLook={handleApplyLookPreset}
-          onRenameLook={handleRenameLook}
-          onDeleteLook={handleDeleteLook}
-          onClearAllLooks={handleClearAllLooks}
-          onOpenLookInVR={handleOpenLookInVR}
-          onSaveCurrentCard={handleSaveCurrentCard}
-          onLoadSavedCard={handleLoadSavedCard}
-          onDeleteSavedCard={handleDeleteSavedCard}
-          onClearAllCards={handleClearAllCards}
-          onImportBackup={handleImportBackup}
-          onResetAll={handleResetAll}
-          onLaunchFireworks={handleLaunchCelebration}
-          onOpenGiftIntro={() => {
-            setShowAdmin(false);
-            setShowGiftIntro(true);
-          }}
-          onPreviewMidnight={() => {
-            setShowAdmin(false);
-            handlePreviewMidnight();
-          }}
-          onOpenVRStudio={() => {
-            setShowAdmin(false);
-            setVrStudioOptions(null);
-            setShowVRStudio(true);
-          }}
-          onOpenVRMode={() => {
-            setShowAdmin(false);
-            setShowVRMode(true);
-          }}
-          onOpenDressGallery={() => {
-            setShowAdmin(false);
-            setShowDressGallery(true);
-          }}
-          liteMode={liteMode}
-          onToggleLiteMode={handleToggleLiteMode}
-          wishPages={wishPages}
-          activeWishPageId={activeWishPageId}
-          onUpdateWishPages={setWishPages}
-          onSelectActiveWishPage={setActiveWishPageId}
-          customDresses={customDresses}
-          onAddCustomDress={handleAddCustomDress}
-          onUpdateCustomDress={handleUpdateCustomDress}
-          onReorderCustomDresses={handleReorderCustomDresses}
-          onDeleteCustomDress={handleDeleteCustomDress}
-          onApplyCustomDress={handleApplyCustomDress}
-          onSyncAllDressesToCloud={handleSyncAllDressesToCloud}
-          customBgImageUrl={customBgImageUrl}
-          onUploadCustomBg={handleUploadCustomBg}
-          onClearCustomBg={handleClearCustomBg}
-          liveCards={liveCards}
-          onUpdateLiveCards={setLiveCards}
-          onPublishLiveCard={(lc) => void handlePublishLiveCard(lc)}
-          onDeleteLiveCardCloud={(id) => void handleDeleteLiveCardCloud(id)}
-          onLoadLiveCardToStage={handleLoadLiveCardToStage}
-          adminControls={adminControls}
-          onUpdateAdminControls={handleUpdateAdminControls}
-          onApplyCustomPhotoDataUrl={handleApplyCustomPhotoDataUrl}
-          onPublishWishPage={(page, isDefault) => void handlePublishWishPage(page, isDefault)}
-          onDeleteWishPageCloud={(id) => void handleDeleteWishPageCloud(id)}
-          onAdminUnlockChange={setLocalAdminUnlocked}
-          cloudUser={cloudUser}
-          isCloudAdmin={isCloudAdmin}
-          cloudBusy={cloudBusy}
-          cloudMessage={cloudMessage}
-          onCloudSignIn={() => void handleCloudSignIn()}
-          onCloudSignOut={() => void handleCloudSignOut()}
-          onPublishCloud={(upi) => void handlePublishCloud(upi)}
-          onPullCloud={() => void handlePullCloud()}
-          onSyncUserLibrary={() => void handleSyncUserLibrary()}
-        />
+        <Suspense fallback={null}>
+          <AdminConsoleModal
+            theme={theme}
+            card={card}
+            year={targetYear}
+            isPlaying={isPlaying}
+            trackId={trackId}
+            volume={volume}
+            visualState={adminVisualState}
+            studioLight={studioLight}
+            savedLooks={savedLooks}
+            savedCards={savedCards}
+            customPhotoUrl={customPhotoUrl}
+            onClose={() => setShowAdmin(false)}
+            onUpdateCard={setCard}
+            onUpdateVisual={handleUpdateVisual}
+            onUpdateLight={handleLightChange}
+            onTogglePlay={handleTogglePlay}
+            onSelectTrack={handleSelectTrack}
+            onVolumeChange={handleVolumeChange}
+            onUploadCustomPhoto={handleUploadCustomPhoto}
+            onClearCustomPhoto={handleClearCustomPhoto}
+            onSaveLook={(name) => handleSaveLook(name)}
+            onApplyLook={handleApplyLookPreset}
+            onRenameLook={handleRenameLook}
+            onDeleteLook={handleDeleteLook}
+            onClearAllLooks={handleClearAllLooks}
+            onOpenLookInVR={handleOpenLookInVR}
+            onSaveCurrentCard={handleSaveCurrentCard}
+            onLoadSavedCard={handleLoadSavedCard}
+            onDeleteSavedCard={handleDeleteSavedCard}
+            onClearAllCards={handleClearAllCards}
+            onImportBackup={handleImportBackup}
+            onResetAll={handleResetAll}
+            onLaunchFireworks={handleLaunchCelebration}
+            onOpenGiftIntro={() => {
+              setShowAdmin(false);
+              setShowGiftIntro(true);
+            }}
+            onPreviewMidnight={() => {
+              setShowAdmin(false);
+              handlePreviewMidnight();
+            }}
+            onOpenVRStudio={() => {
+              setShowAdmin(false);
+              setVrStudioOptions(null);
+              setShowVRStudio(true);
+            }}
+            onOpenVRMode={() => {
+              setShowAdmin(false);
+              setShowVRMode(true);
+            }}
+            onOpenDressGallery={() => {
+              setShowAdmin(false);
+              setShowDressGallery(true);
+            }}
+            liteMode={liteMode}
+            onToggleLiteMode={handleToggleLiteMode}
+            wishPages={wishPages}
+            activeWishPageId={activeWishPageId}
+            onUpdateWishPages={setWishPages}
+            onSelectActiveWishPage={setActiveWishPageId}
+            customDresses={customDresses}
+            onAddCustomDress={handleAddCustomDress}
+            onUpdateCustomDress={handleUpdateCustomDress}
+            onReorderCustomDresses={handleReorderCustomDresses}
+            onDeleteCustomDress={handleDeleteCustomDress}
+            onApplyCustomDress={handleApplyCustomDress}
+            onSyncAllDressesToCloud={handleSyncAllDressesToCloud}
+            customBgImageUrl={customBgImageUrl}
+            onUploadCustomBg={handleUploadCustomBg}
+            onClearCustomBg={handleClearCustomBg}
+            liveCards={liveCards}
+            onUpdateLiveCards={setLiveCards}
+            onPublishLiveCard={(lc) => void handlePublishLiveCard(lc)}
+            onDeleteLiveCardCloud={(id) => void handleDeleteLiveCardCloud(id)}
+            onLoadLiveCardToStage={handleLoadLiveCardToStage}
+            adminControls={adminControls}
+            onUpdateAdminControls={handleUpdateAdminControls}
+            onApplyCustomPhotoDataUrl={handleApplyCustomPhotoDataUrl}
+            onPublishWishPage={(page, isDefault) => void handlePublishWishPage(page, isDefault)}
+            onDeleteWishPageCloud={(id) => void handleDeleteWishPageCloud(id)}
+            onAdminUnlockChange={setLocalAdminUnlocked}
+            cloudUser={cloudUser}
+            isCloudAdmin={isCloudAdmin}
+            cloudBusy={cloudBusy}
+            cloudMessage={cloudMessage}
+            onCloudSignIn={() => void handleCloudSignIn()}
+            onCloudSignOut={() => void handleCloudSignOut()}
+            onPublishCloud={(upi) => void handlePublishCloud(upi)}
+            onPullCloud={() => void handlePullCloud()}
+            onSyncUserLibrary={() => void handleSyncUserLibrary()}
+          />
+        </Suspense>
       )}
 
       {/* Luxury Obsidian-Glass Top Atelier Bar (3-zone hierarchy, <= 52px on mobile) */}
