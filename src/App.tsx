@@ -2550,6 +2550,20 @@ export default function App() {
                       {isHi ? 'रद्द करें' : 'Cancel'}
                     </button>
                   </div>
+                ) : timeLeft.arrived ? (
+                  <div className="flex items-start gap-3">
+                    <Sparkles className="mt-0.5 h-5 w-5 shrink-0" style={{ color: theme.accentSoft }} />
+                    <div>
+                      <p className="font-display text-lg font-semibold text-white sm:text-xl">
+                        {isHi ? `नव वर्ष ${targetYear} का स्वागत है!` : `Welcome ${targetYear}!`}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
+                        {isHi
+                          ? 'उत्सव जारी है — आतिशबाज़ी और संगीत का आनंद लें।'
+                          : 'The celebration is live — enjoy the fireworks and music.'}
+                      </p>
+                    </div>
+                  </div>
                 ) : (
                   <div className="grid grid-cols-4 gap-2 sm:gap-3">
                     {countdownUnits.map((unit) => (
