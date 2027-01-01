@@ -145,7 +145,7 @@ export function parseScannedQrPayload(
       ? 'en'
       : params.get('lang') === 'hi'
         ? 'hi'
-        : fallbackCard?.lang ?? 'hi';
+        : fallbackCard?.lang ?? 'en';
 
   const rawTheme = params.get('theme') as HoloThemeId | null;
   const resolvedTheme: HoloThemeId =
