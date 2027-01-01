@@ -169,13 +169,15 @@ function pad2(num: number): string {
   return String(num).padStart(2, '0');
 }
 
+const LANG_CHOICE_STORAGE_KEY = 'holo-lang-choice';
+
 function loadInitialCard(): GreetingCardData {
   const defaults: GreetingCardData = {
     recipient: '',
     sender: '',
-    message: WISH_PRESETS[0].bodyHi,
+    message: WISH_PRESETS[0].bodyEn,
     theme: 'sapphire',
-    lang: 'hi',
+    lang: 'en',
     dress: 'sapphire',
     dressShade: { ...DEFAULT_DRESS_SHADE },
   };
@@ -205,14 +207,24 @@ function loadInitialCard(): GreetingCardData {
         ? { ...DEFAULT_DRESS_SHADE }
         : clampDressShade(saved.dressShade);
 
-    const lang: Language = paramLang ?? (saved.lang === 'en' ? 'en' : 'hi');
+    // `saved.lang` is auto-persisted card state, not a choice, so it cannot
+    // override the default language. Only the toggle records a real choice.
+    const chosenLang = window.localStorage.getItem(LANG_CHOICE_STORAGE_KEY);
+    const lang: Language =
+      paramLang ?? (chosenLang === 'hi' || chosenLang === 'en' ? chosenLang : defaults.lang);
+
+    // A saved message that is still one of the stock preset bodies is not user
+    // content, so re-derive it in the active language instead of keeping the
+    // previous default.
+    const stockMessages = [WISH_PRESETS[0].bodyEn, WISH_PRESETS[0].bodyHi];
+    const customMessage =
+      saved.message && !stockMessages.includes(saved.message) ? saved.message : null;
+    const defaultMessage = lang === 'hi' ? WISH_PRESETS[0].bodyHi : WISH_PRESETS[0].bodyEn;
+
     return {
       recipient: params.get('to') ?? saved.recipient ?? '',
       sender: params.get('from') ?? saved.sender ?? '',
-      message:
-        params.get('msg') ??
-        saved.message ??
-        (lang === 'hi' ? WISH_PRESETS[0].bodyHi : WISH_PRESETS[0].bodyEn),
+      message: params.get('msg') ?? customMessage ?? defaultMessage,
       theme: paramTheme && paramTheme in HOLO_THEMES ? validTheme : saved.theme && saved.theme in HOLO_THEMES ? saved.theme : 'sapphire',
       lang,
       dress: isValidDress(paramDress)
@@ -1938,6 +1950,11 @@ export default function App() {
   const handleToggleLang = useCallback(() => {
     setCard((prev) => {
       const nextLang: Language = prev.lang === 'en' ? 'hi' : 'en';
+      try {
+        window.localStorage.setItem(LANG_CHOICE_STORAGE_KEY, nextLang);
+      } catch {
+        // ignore
+      }
       const defaultEn = WISH_PRESETS[0].bodyEn;
       const defaultHi = WISH_PRESETS[0].bodyHi;
       const shouldSwapDefault =
