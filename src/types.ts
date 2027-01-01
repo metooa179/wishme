@@ -1,19 +1,19 @@
-import dressBlushCoquette from './assets/cutouts/dress_blush_coquette_1798558439160.webp';
-import dressCrimsonFantasy from './assets/cutouts/dress_crimson_fantasy_1798558421385.webp';
-import dressCrimsonVelvet from './assets/cutouts/dress_crimson_velvet_1798478549287.webp';
-import dressDiamondSilver from './assets/cutouts/dress_diamond_silver_1798478553488.webp';
-import dressEmeraldGown from './assets/cutouts/dress_emerald_gown_1798478551152.webp';
-import dressGoldenSaree from './assets/cutouts/dress_golden_saree_1798478553864.webp';
-import dressMaroonRoyal from './assets/cutouts/dress_maroon_royal_1798558421317.webp';
-import dressObsidianMaxi from './assets/cutouts/dress_obsidian_maxi_1798558437236.webp';
-import dressPastelChic from './assets/cutouts/dress_pastel_chic_1798558436184.webp';
-import dressRoseGoldLehenga from './assets/cutouts/dress_rosegold_lehenga_1798478552668.webp';
-import dressRubyOffshoulder from './assets/cutouts/dress_ruby_offshoulder_1798558437676.webp';
-import dressSequinAffair from './assets/cutouts/dress_sequin_affair_1798558422120.webp';
-import dressSilverJumpsuit from './assets/cutouts/dress_silver_jumpsuit_1798558436734.webp';
-import dressVelvetHoliday from './assets/cutouts/dress_velvet_holiday_1798558423189.webp';
-import dressVioletCorset from './assets/cutouts/dress_violet_corset_1798558423520.webp';
-import heroHologramCutout from './assets/cutouts/hero_hologram_cutout.webp';
+import dressBlushCoquette from './assets/cutouts/dress_blush_coquette_1798558439160.avif';
+import dressCrimsonFantasy from './assets/cutouts/dress_crimson_fantasy_1798558421385.avif';
+import dressCrimsonVelvet from './assets/cutouts/dress_crimson_velvet_1798478549287.avif';
+import dressDiamondSilver from './assets/cutouts/dress_diamond_silver_1798478553488.avif';
+import dressEmeraldGown from './assets/cutouts/dress_emerald_gown_1798478551152.avif';
+import dressGoldenSaree from './assets/cutouts/dress_golden_saree_1798478553864.avif';
+import dressMaroonRoyal from './assets/cutouts/dress_maroon_royal_1798558421317.avif';
+import dressObsidianMaxi from './assets/cutouts/dress_obsidian_maxi_1798558437236.avif';
+import dressPastelChic from './assets/cutouts/dress_pastel_chic_1798558436184.avif';
+import dressRoseGoldLehenga from './assets/cutouts/dress_rosegold_lehenga_1798478552668.avif';
+import dressRubyOffshoulder from './assets/cutouts/dress_ruby_offshoulder_1798558437676.avif';
+import dressSequinAffair from './assets/cutouts/dress_sequin_affair_1798558422120.avif';
+import dressSilverJumpsuit from './assets/cutouts/dress_silver_jumpsuit_1798558436734.avif';
+import dressVelvetHoliday from './assets/cutouts/dress_velvet_holiday_1798558423189.avif';
+import dressVioletCorset from './assets/cutouts/dress_violet_corset_1798558423520.avif';
+import heroHologramCutout from './assets/cutouts/hero_hologram_cutout.avif';
 
 export type Language = 'en' | 'hi';
 

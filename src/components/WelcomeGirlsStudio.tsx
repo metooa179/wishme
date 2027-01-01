@@ -24,14 +24,14 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import welcomeAmericanGala from '../assets/cutouts/welcome_american_gala_1798535834158.webp';
-import welcomeChampagneToast from '../assets/cutouts/welcome_champagne_toast_1798535434303.webp';
-import welcomeChineseQipao from '../assets/cutouts/welcome_chinese_qipao_1798535835157.webp';
-import welcomeConfettiWave from '../assets/cutouts/welcome_confetti_wave_1798535436855.webp';
-import welcomeDiyaLantern from '../assets/cutouts/welcome_diya_lantern_1798535435480.webp';
-import welcomeNamasteGold from '../assets/cutouts/welcome_namaste_gold_1798535434872.webp';
-import welcomePakistaniSharara from '../assets/cutouts/welcome_pakistani_sharara_1798535836974.webp';
-import welcomeUkLondonGala from '../assets/cutouts/welcome_uk_london_gala_1798535836496.webp';
+import welcomeAmericanGala from '../assets/cutouts/welcome_american_gala_1798535834158.avif';
+import welcomeChampagneToast from '../assets/cutouts/welcome_champagne_toast_1798535434303.avif';
+import welcomeChineseQipao from '../assets/cutouts/welcome_chinese_qipao_1798535835157.avif';
+import welcomeConfettiWave from '../assets/cutouts/welcome_confetti_wave_1798535436855.avif';
+import welcomeDiyaLantern from '../assets/cutouts/welcome_diya_lantern_1798535435480.avif';
+import welcomeNamasteGold from '../assets/cutouts/welcome_namaste_gold_1798535434872.avif';
+import welcomePakistaniSharara from '../assets/cutouts/welcome_pakistani_sharara_1798535836974.avif';
+import welcomeUkLondonGala from '../assets/cutouts/welcome_uk_london_gala_1798535836496.avif';
 import { musicEngine } from '../audio/musicEngine';
 import {
   buildDressImageFilter,
