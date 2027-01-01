@@ -1,0 +1,447 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCardRefId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 80 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (request.auth.token.email == 'gautam831890@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTheme(val) {
+      return val is string && val in ['sapphire', 'aurora', 'champagne', 'emerald', 'crimson', 'sunset', 'violet', 'gold', 'rose'];
+    }
+
+    function isValidBackground(val) {
+      return val is string && val in [
+        'midnight', 'nebula', 'royal-gold', 'emerald-forest',
+        'rose-velvet', 'aurora-sky', 'starfield', 'cyber-grid',
+        'aurora-wave', 'prism-drift', 'golden-shimmer', 'starlight-pulse'
+      ];
+    }
+
+    function isValidCustomBgUrl(val) {
+      return val is string && val.size() <= 512 && (val == '' || val.matches('^https://.+'));
+    }
+
+    function isValidLang(val) {
+      return val is string && val in ['hi', 'en'];
+    }
+
+    function isValidAudience(val) {
+      return val is string && val in ['love', 'family', 'friends', 'relatives'];
+    }
+
+    function isValidReactionKind(val) {
+      return val is string && val in ['heart', 'sparkle', 'champagne', 'blessing'];
+    }
+
+    function isValidFinish(val) {
+      return val is string && val in ['sequin', 'satin', 'velvet', 'prism'];
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidDressId(val) {
+      return val is string && val.size() >= 1 && val.size() <= 48 && val.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTrackId(val) {
+      return val is string && val in ['auld', 'midnight', 'pulse'];
+    }
+
+    function isValidReelFormat(val) {
+      return val is string && val in ['reels', 'widescreen', 'square'];
+    }
+
+    function isValidSlug(val) {
+      return val is string && val.size() >= 1 && val.size() <= 64 && val.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidDressImage(val) {
+      return val is string
+        && val.size() >= 8
+        && val.size() <= 450000
+        && (
+          val.matches('^https://.+') ||
+          val.matches('^data:image/(webp|png|jpeg);base64,.+')
+        );
+    }
+
+    function isValidPublicAppConfig(data) {
+      return data.keys().hasAll(['theme', 'lang', 'dress', 'fabricFinish', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'recipient', 'sender', 'message', 'theme', 'lang', 'dress',
+          'dressHue', 'dressSat', 'fabricFinish',
+          'lightAzimuth', 'lightElevation', 'lightIntensity', 'lightKeyHex', 'lightRimHex', 'lightAutoSweep',
+          'upiId', 'payeeName', 'upiAmount', 'upiNote',
+          'lockDress', 'removeBackground', 'lockMusic', 'lockReels',
+          'fixedTrackId', 'fixedVolume', 'fixedSfxEnabled',
+          'fixedReelFormat', 'fixedReelDurationSec', 'fixedReelIncludeAudio', 'fixedReelTrackId',
+          'activeWishPageId', 'backgroundId', 'customBgUrl',
+          'updatedBy', 'updatedAt'
+        ])
+        && isValidTheme(data.theme)
+        && isValidLang(data.lang)
+        && isValidDressId(data.dress)
+        && isValidFinish(data.fabricFinish)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && (!('recipient' in data) || (data.recipient is string && data.recipient.size() <= 64))
+        && (!('sender' in data) || (data.sender is string && data.sender.size() <= 64))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 280))
+        && (!('dressHue' in data) || (data.dressHue is number && data.dressHue >= -180 && data.dressHue <= 180))
+        && (!('dressSat' in data) || (data.dressSat is number && data.dressSat >= 0 && data.dressSat <= 200))
+        && (!('lightAzimuth' in data) || (data.lightAzimuth is number && data.lightAzimuth >= -180 && data.lightAzimuth <= 180))
+        && (!('lightElevation' in data) || (data.lightElevation is number && data.lightElevation >= 10 && data.lightElevation <= 85))
+        && (!('lightIntensity' in data) || (data.lightIntensity is number && data.lightIntensity >= 0 && data.lightIntensity <= 150))
+        && (!('lightKeyHex' in data) || isValidHex(data.lightKeyHex))
+        && (!('lightRimHex' in data) || isValidHex(data.lightRimHex))
+        && (!('lightAutoSweep' in data) || data.lightAutoSweep is bool)
+        && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 120))
+        && (!('payeeName' in data) || (data.payeeName is string && data.payeeName.size() <= 80))
+        && (!('upiAmount' in data) || (data.upiAmount is string && data.upiAmount.size() <= 16))
+        && (!('upiNote' in data) || (data.upiNote is string && data.upiNote.size() <= 100))
+        && (!('lockDress' in data) || data.lockDress is bool)
+        && (!('removeBackground' in data) || data.removeBackground is bool)
+        && (!('lockMusic' in data) || data.lockMusic is bool)
+        && (!('lockReels' in data) || data.lockReels is bool)
+        && (!('fixedTrackId' in data) || isValidTrackId(data.fixedTrackId))
+        && (!('fixedVolume' in data) || (data.fixedVolume is number && data.fixedVolume >= 0 && data.fixedVolume <= 1))
+        && (!('fixedSfxEnabled' in data) || data.fixedSfxEnabled is bool)
+        && (!('fixedReelFormat' in data) || isValidReelFormat(data.fixedReelFormat))
+        && (!('fixedReelDurationSec' in data) || (data.fixedReelDurationSec is number && data.fixedReelDurationSec in [4, 6, 8]))
+        && (!('fixedReelIncludeAudio' in data) || data.fixedReelIncludeAudio is bool)
+        && (!('fixedReelTrackId' in data) || isValidTrackId(data.fixedReelTrackId))
+        && (!('activeWishPageId' in data) || isValidId(data.activeWishPageId))
+        && (!('backgroundId' in data) || isValidBackground(data.backgroundId))
+        && (!('customBgUrl' in data) || isValidCustomBgUrl(data.customBgUrl));
+    }
+
+    function isValidWishPage(data) {
+      return data.keys().hasAll(['slug', 'titleEn', 'titleHi', 'wishes', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug', 'recipientName', 'themeId', 'backgroundId',
+          'titleEn', 'titleHi', 'subtitleEn', 'subtitleHi',
+          'heroMessageEn', 'heroMessageHi', 'wishes', 'isDefault',
+          'updatedBy', 'updatedAt'
+        ])
+        && isValidSlug(data.slug)
+        && (!('recipientName' in data) || (data.recipientName is string && data.recipientName.size() <= 64))
+        && (!('themeId' in data) || isValidTheme(data.themeId))
+        && (!('backgroundId' in data) || isValidBackground(data.backgroundId))
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 80
+        && data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 80
+        && (!('subtitleEn' in data) || (data.subtitleEn is string && data.subtitleEn.size() <= 200))
+        && (!('subtitleHi' in data) || (data.subtitleHi is string && data.subtitleHi.size() <= 200))
+        && (!('heroMessageEn' in data) || (data.heroMessageEn is string && data.heroMessageEn.size() <= 280))
+        && (!('heroMessageHi' in data) || (data.heroMessageHi is string && data.heroMessageHi.size() <= 280))
+        && data.wishes is list && data.wishes.size() <= 18
+        && (!('isDefault' in data) || data.isDefault is bool)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLiveCard(data) {
+      return data.keys().hasAll(['recipient', 'message', 'theme', 'backgroundId', 'dressId', 'lang', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'category', 'recipient', 'sender', 'message', 'theme', 'backgroundId', 'dressId', 'lang', 'featured',
+          'updatedBy', 'updatedAt'
+        ])
+        && (!('category' in data) || isValidAudience(data.category))
+        && data.recipient is string && data.recipient.size() <= 64
+        && (!('sender' in data) || (data.sender is string && data.sender.size() <= 64))
+        && data.message is string && data.message.size() <= 280
+        && isValidTheme(data.theme)
+        && isValidBackground(data.backgroundId)
+        && isValidDressId(data.dressId)
+        && isValidLang(data.lang)
+        && (!('featured' in data) || data.featured is bool)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCardReaction(data) {
+      return data.keys().hasAll(['cardId', 'ownerId', 'reaction', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['cardId', 'ownerId', 'reaction', 'createdAt', 'updatedAt'])
+        && isValidCardRefId(data.cardId)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidReactionKind(data.reaction)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCardReply(data) {
+      return data.keys().hasAll(['cardId', 'ownerId', 'authorName', 'message', 'createdAt'])
+        && data.keys().hasOnly(['cardId', 'ownerId', 'authorName', 'relation', 'message', 'createdAt'])
+        && isValidCardRefId(data.cardId)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 48
+        && (!('relation' in data) || (data.relation is string && data.relation.size() <= 32))
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCustomDress(data) {
+      return data.keys().hasAll(['labelEn', 'labelHi', 'category', 'accentHex', 'imageDataUrl', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'labelEn', 'labelHi', 'styleEn', 'styleHi', 'category',
+          'accentHex', 'imageDataUrl', 'hasCutout', 'sortOrder', 'updatedBy', 'updatedAt'
+        ])
+        && data.labelEn is string && data.labelEn.size() >= 1 && data.labelEn.size() <= 48
+        && data.labelHi is string && data.labelHi.size() >= 1 && data.labelHi.size() <= 48
+        && (!('styleEn' in data) || (data.styleEn is string && data.styleEn.size() <= 48))
+        && (!('styleHi' in data) || (data.styleHi is string && data.styleHi.size() <= 48))
+        && data.category is string && data.category in ['western', 'traditional']
+        && isValidHex(data.accentHex)
+        && isValidDressImage(data.imageDataUrl)
+        && (!('hasCutout' in data) || data.hasCutout is bool)
+        && (!('sortOrder' in data) || (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000))
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminMember(data, uid) {
+      return data.keys().hasAll(['uid', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'label', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == uid
+        && data.createdAt is timestamp
+        && data.createdAt == request.time
+        && (!('label' in data) || (data.label is string && data.label.size() <= 64));
+    }
+
+    function isValidSavedLook(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'dressId', 'fabricFinish', 'themeId', 'createdAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'dressId', 'hue', 'saturation', 'fabricFinish', 'themeId',
+          'lightAzimuth', 'lightElevation', 'lightIntensity', 'lightKeyHex', 'lightRimHex', 'lightAutoSweep',
+          'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && isValidDressId(data.dressId)
+        && isValidFinish(data.fabricFinish)
+        && isValidTheme(data.themeId)
+        && data.createdAt is timestamp
+        && (!('hue' in data) || (data.hue is number && data.hue >= -180 && data.hue <= 180))
+        && (!('saturation' in data) || (data.saturation is number && data.saturation >= 0 && data.saturation <= 200))
+        && (!('lightAzimuth' in data) || (data.lightAzimuth is number && data.lightAzimuth >= -180 && data.lightAzimuth <= 180))
+        && (!('lightElevation' in data) || (data.lightElevation is number && data.lightElevation >= 10 && data.lightElevation <= 85))
+        && (!('lightIntensity' in data) || (data.lightIntensity is number && data.lightIntensity >= 0 && data.lightIntensity <= 150))
+        && (!('lightKeyHex' in data) || isValidHex(data.lightKeyHex))
+        && (!('lightRimHex' in data) || isValidHex(data.lightRimHex))
+        && (!('lightAutoSweep' in data) || data.lightAutoSweep is bool);
+    }
+
+    function isValidSavedCard(data, userId) {
+      return data.keys().hasAll(['ownerId', 'theme', 'lang', 'dress', 'createdAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'recipient', 'sender', 'message', 'theme', 'lang', 'dress',
+          'hue', 'saturation', 'fabricFinish', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidTheme(data.theme)
+        && isValidLang(data.lang)
+        && isValidDressId(data.dress)
+        && data.createdAt is timestamp
+        && (!('recipient' in data) || (data.recipient is string && data.recipient.size() <= 64))
+        && (!('sender' in data) || (data.sender is string && data.sender.size() <= 64))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 280))
+        && (!('hue' in data) || (data.hue is number && data.hue >= -180 && data.hue <= 180))
+        && (!('saturation' in data) || (data.saturation is number && data.saturation >= 0 && data.saturation <= 200))
+        && (!('fabricFinish' in data) || isValidFinish(data.fabricFinish));
+    }
+
+    // Connection test probe (no sensitive data stored here)
+    match /test/{probeId} {
+      allow get: if isValidId(probeId) && probeId == 'connection';
+      allow write: if false;
+    }
+
+    // Global live app configuration: readable by everyone, writable only by verified admins
+    match /publicConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'app';
+      allow create: if isValidId(configId) && configId == 'app' && isAdmin() && isValidPublicAppConfig(incoming());
+      allow update: if isValidId(configId) && configId == 'app' && isAdmin() && isValidPublicAppConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recipient', 'sender', 'message', 'theme', 'lang', 'dress',
+          'dressHue', 'dressSat', 'fabricFinish',
+          'lightAzimuth', 'lightElevation', 'lightIntensity', 'lightKeyHex', 'lightRimHex', 'lightAutoSweep',
+          'upiId', 'payeeName', 'upiAmount', 'upiNote',
+          'lockDress', 'removeBackground', 'lockMusic', 'lockReels',
+          'fixedTrackId', 'fixedVolume', 'fixedSfxEnabled',
+          'fixedReelFormat', 'fixedReelDurationSec', 'fixedReelIncludeAudio', 'fixedReelTrackId',
+          'activeWishPageId', 'backgroundId', 'customBgUrl',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public Wish Pages created by Admin: everyone can read, only verified admins can mutate
+    match /wishPages/{pageId} {
+      allow get: if isValidId(pageId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(pageId) && isAdmin() && isValidWishPage(incoming());
+      allow update: if isValidId(pageId) && isAdmin() && isValidWishPage(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'recipientName', 'themeId', 'backgroundId',
+          'titleEn', 'titleHi', 'subtitleEn', 'subtitleHi',
+          'heroMessageEn', 'heroMessageHi', 'wishes', 'isDefault',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(pageId) && isAdmin();
+    }
+
+    // Multiple Live Greeting Cards published by Admin: everyone can read, only verified admins can mutate
+    match /liveCards/{cardId} {
+      allow get: if isValidId(cardId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(cardId) && isAdmin() && isValidLiveCard(incoming());
+      allow update: if isValidId(cardId) && isAdmin() && isValidLiveCard(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'recipient', 'sender', 'message', 'theme', 'backgroundId', 'dressId', 'lang', 'featured',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(cardId) && isAdmin();
+    }
+
+    // Recipient reactions for virtual greeting cards (one idempotent slot per verified user per card)
+    match /cardReactions/{reactionId} {
+      allow get: if isValidId(reactionId);
+      allow list: if request.query.limit <= 200;
+      allow create: if isValidId(reactionId) && isVerifiedUser()
+        && isValidCardReaction(incoming())
+        && reactionId == incoming().cardId + '__' + request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reactionId) && isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && isValidCardReaction(incoming())
+        && incoming().cardId == existing().cardId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['reaction', 'updatedAt']);
+      allow delete: if isValidId(reactionId) && isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Signed wish replies guestbook for virtual greeting cards
+    match /cardReplies/{replyId} {
+      allow get: if isValidId(replyId);
+      allow list: if request.query.limit <= 200;
+      allow create: if isValidId(replyId) && isVerifiedUser()
+        && isValidCardReply(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(replyId) && isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Custom Dresses synced across devices by Admin: readable by visitors, mutable only by verified admins
+    match /customDresses/{dressId} {
+      allow get: if isValidId(dressId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isValidId(dressId) && isAdmin() && isValidCustomDress(incoming());
+      allow update: if isValidId(dressId) && isAdmin() && isValidCustomDress(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'labelEn', 'labelHi', 'styleEn', 'styleHi', 'category',
+          'accentHex', 'imageDataUrl', 'hasCutout', 'sortOrder', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(dressId) && isAdmin();
+    }
+
+    // Admin membership grants
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow create: if isValidId(uid) && isAdmin() && isValidAdminMember(incoming(), uid);
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // User-owned saved Lookbook presets
+    match /users/{userId}/looks/{lookId} {
+      allow get: if isValidId(userId) && isValidId(lookId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(lookId) && isOwner(userId)
+        && isValidSavedLook(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(lookId) && isOwner(userId)
+        && isValidSavedLook(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'dressId', 'hue', 'saturation', 'fabricFinish', 'themeId',
+          'lightAzimuth', 'lightElevation', 'lightIntensity', 'lightKeyHex', 'lightRimHex', 'lightAutoSweep'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(lookId) && isOwner(userId);
+    }
+
+    // User-owned saved Greeting Cards
+    match /users/{userId}/cards/{cardId} {
+      allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(cardId) && isOwner(userId)
+        && isValidSavedCard(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(cardId) && isOwner(userId)
+        && isValidSavedCard(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recipient', 'sender', 'message', 'theme', 'lang', 'dress', 'hue', 'saturation', 'fabricFinish'
+        ]);
+      allow delete: if isValidId(userId) && isValidId(cardId) && isOwner(userId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Holographic New Year 2027",
+  "description": "An interactive holographic Happy New Year celebration website featuring live fireworks, synthesized festive music, countdown timer, and personalized shareable greeting cards.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

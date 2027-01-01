@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "PublicAppConfig": {
+      "title": "PublicAppConfig",
+      "description": "Shared live stage, greeting, lighting, and UPI payment settings published by an admin for all visitors.",
+      "type": "object",
+      "properties": {
+        "recipient": { "type": "string", "maxLength": 64, "description": "Default greeting recipient name." },
+        "sender": { "type": "string", "maxLength": 64, "description": "Default greeting sender name." },
+        "message": { "type": "string", "maxLength": 280, "description": "Default hero greeting message." },
+        "theme": { "type": "string", "enum": ["sapphire", "aurora", "champagne", "emerald", "crimson", "sunset", "violet", "gold", "rose"] },
+        "lang": { "type": "string", "enum": ["hi", "en"] },
+        "dress": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dressHue": { "type": "number" },
+        "dressSat": { "type": "number" },
+        "fabricFinish": { "type": "string", "enum": ["sequin", "satin", "velvet", "prism"] },
+        "lightAzimuth": { "type": "number" },
+        "lightElevation": { "type": "number" },
+        "lightIntensity": { "type": "number" },
+        "lightKeyHex": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "lightRimHex": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "lightAutoSweep": { "type": "boolean" },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "payeeName": { "type": "string", "maxLength": 80 },
+        "upiAmount": { "type": "string", "maxLength": 16 },
+        "upiNote": { "type": "string", "maxLength": 100 },
+        "lockDress": { "type": "boolean" },
+        "removeBackground": { "type": "boolean" },
+        "lockMusic": { "type": "boolean" },
+        "lockReels": { "type": "boolean" },
+        "fixedTrackId": { "type": "string", "enum": ["auld", "midnight", "pulse"] },
+        "fixedVolume": { "type": "number" },
+        "fixedSfxEnabled": { "type": "boolean" },
+        "fixedReelFormat": { "type": "string", "enum": ["reels", "widescreen", "square"] },
+        "fixedReelDurationSec": { "type": "number" },
+        "fixedReelIncludeAudio": { "type": "boolean" },
+        "fixedReelTrackId": { "type": "string", "enum": ["auld", "midnight", "pulse"] },
+        "activeWishPageId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "backgroundId": { "type": "string", "enum": ["midnight", "nebula", "royal-gold", "emerald-forest", "rose-velvet", "aurora-sky", "starfield", "cyber-grid", "aurora-wave", "prism-drift", "golden-shimmer", "starlight-pulse"] },
+        "customBgUrl": { "type": "string", "maxLength": 512, "description": "Optional direct HTTPS custom background image URL synced across devices." },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["theme", "lang", "dress", "fabricFinish", "updatedBy", "updatedAt"]
+    },
+    "WishPage": {
+      "title": "WishPage",
+      "description": "An admin-authored themed Wishes page containing a bounded list of bilingual wishes.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "recipientName": { "type": "string", "maxLength": 64 },
+        "themeId": { "type": "string", "enum": ["sapphire", "aurora", "champagne", "emerald", "crimson", "sunset"] },
+        "backgroundId": { "type": "string", "enum": ["midnight", "nebula", "royal-gold", "emerald-forest", "rose-velvet", "aurora-sky", "starfield", "cyber-grid", "aurora-wave", "prism-drift", "golden-shimmer", "starlight-pulse"] },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "titleHi": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitleEn": { "type": "string", "maxLength": 200 },
+        "subtitleHi": { "type": "string", "maxLength": 200 },
+        "heroMessageEn": { "type": "string", "maxLength": 280 },
+        "heroMessageHi": { "type": "string", "maxLength": 280 },
+        "wishes": { "type": "array", "description": "Bounded list of up to 18 bilingual WishPreset objects." },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "titleEn", "titleHi", "wishes", "updatedBy", "updatedAt"]
+    },
+    "LiveGreetingCard": {
+      "title": "LiveGreetingCard",
+      "description": "Public virtual greeting cards for love, family, friends, and relatives authored by verified admins and displayed in the live gallery.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["love", "family", "friends", "relatives"] },
+        "recipient": { "type": "string", "maxLength": 64 },
+        "sender": { "type": "string", "maxLength": 64 },
+        "message": { "type": "string", "maxLength": 280 },
+        "theme": { "type": "string", "enum": ["sapphire", "aurora", "champagne", "emerald", "crimson", "sunset"] },
+        "backgroundId": { "type": "string", "enum": ["midnight", "nebula", "royal-gold", "emerald-forest", "rose-velvet", "aurora-sky", "starfield", "cyber-grid", "aurora-wave", "prism-drift", "golden-shimmer", "starlight-pulse"] },
+        "dressId": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lang": { "type": "string", "enum": ["hi", "en"] },
+        "featured": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipient", "message", "theme", "backgroundId", "dressId", "lang", "updatedBy", "updatedAt"]
+    },
+    "CustomDress": {
+      "title": "CustomDress",
+      "description": "Custom wardrobe outfit synced across devices by verified admins, readable by visitors for the public studio and 3D gallery.",
+      "type": "object",
+      "properties": {
+        "labelEn": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "labelHi": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "styleEn": { "type": "string", "maxLength": 48 },
+        "styleHi": { "type": "string", "maxLength": 48 },
+        "category": { "type": "string", "enum": ["western", "traditional"] },
+        "accentHex": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "imageDataUrl": { "type": "string", "minLength": 8, "maxLength": 450000, "description": "Compact HTTPS image URL or base64 WebP/PNG/JPEG data URL." },
+        "hasCutout": { "type": "boolean" },
+        "sortOrder": { "type": "number", "description": "Display order index (0..10000) controlled by admin." },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["labelEn", "labelHi", "category", "accentHex", "imageDataUrl", "updatedBy", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized admin role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "UserSavedLook": {
+      "title": "UserSavedLook",
+      "description": "A user's saved holographic dress, color shade, fabric finish, and lighting combo.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "dressId": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hue": { "type": "number" },
+        "saturation": { "type": "number" },
+        "fabricFinish": { "type": "string", "enum": ["sequin", "satin", "velvet", "prism"] },
+        "themeId": { "type": "string", "enum": ["sapphire", "aurora", "champagne", "emerald", "crimson", "sunset", "violet", "gold", "rose"] },
+        "lightAzimuth": { "type": "number" },
+        "lightElevation": { "type": "number" },
+        "lightIntensity": { "type": "number" },
+        "lightKeyHex": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "lightRimHex": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "lightAutoSweep": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "dressId", "fabricFinish", "themeId", "createdAt"]
+    },
+    "UserSavedCard": {
+      "title": "UserSavedCard",
+      "description": "A user's saved personalized greeting card snapshot synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipient": { "type": "string", "maxLength": 64 },
+        "sender": { "type": "string", "maxLength": 64 },
+        "message": { "type": "string", "maxLength": 280 },
+        "theme": { "type": "string", "enum": ["sapphire", "aurora", "champagne", "emerald", "crimson", "sunset", "violet", "gold", "rose"] },
+        "lang": { "type": "string", "enum": ["hi", "en"] },
+        "dress": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hue": { "type": "number" },
+        "saturation": { "type": "number" },
+        "fabricFinish": { "type": "string", "enum": ["sequin", "satin", "velvet", "prism"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "theme", "lang", "dress", "createdAt"]
+    },
+    "CardReaction": {
+      "title": "CardReaction",
+      "description": "Idempotent per-user recipient reaction on a virtual greeting card (keyed as cardId__uid).",
+      "type": "object",
+      "properties": {
+        "cardId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reaction": { "type": "string", "enum": ["heart", "sparkle", "champagne", "blessing"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cardId", "ownerId", "reaction", "createdAt", "updatedAt"]
+    },
+    "CardReply": {
+      "title": "CardReply",
+      "description": "Signed recipient wish reply posted to a virtual greeting card guestbook.",
+      "type": "object",
+      "properties": {
+        "cardId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "relation": { "type": "string", "maxLength": 32 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cardId", "ownerId", "authorName", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PublicAppConfig" },
+      "description": "Global live stage/greeting/UPI/admin-lock configuration read by all visitors and published by verified admins."
+    },
+    "/wishPages/{pageId}": {
+      "schema": { "$ref": "#/entities/WishPage" },
+      "description": "Themed Wishes pages created and maintained by verified admins, readable by all visitors."
+    },
+    "/liveCards/{cardId}": {
+      "schema": { "$ref": "#/entities/LiveGreetingCard" },
+      "description": "Multiple live greeting cards maintained by verified admins and readable by all visitors."
+    },
+    "/cardReactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/CardReaction" },
+      "description": "Publicly readable per-user reactions for virtual greeting cards (one slot per user per card)."
+    },
+    "/cardReplies/{replyId}": {
+      "schema": { "$ref": "#/entities/CardReply" },
+      "description": "Publicly readable signed wish replies for virtual greeting cards."
+    },
+    "/customDresses/{dressId}": {
+      "schema": { "$ref": "#/entities/CustomDress" },
+      "description": "Admin-uploaded custom dresses synced across devices for the Clothes Swap Studio and 3D Dress Gallery."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role grants keyed by user UID."
+    },
+    "/users/{userId}/looks/{lookId}": {
+      "schema": { "$ref": "#/entities/UserSavedLook" },
+      "description": "Private saved lookbook presets owned by a signed-in user."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/UserSavedCard" },
+      "description": "Private saved greeting cards owned by a signed-in user."
+    }
+  }
+}
